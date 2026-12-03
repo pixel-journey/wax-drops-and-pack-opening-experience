@@ -95,3 +95,10 @@ export function demoOdds(): ProbabilityItem[] {
 export function formatChancePct(chance: number, digits = 1): string {
   return `${(chance * 100).toFixed(digits)}%`;
 }
+
+/** Highest chance after normalizeOdds (0 when empty / all zero). */
+export function maxChance(items: ProbabilityItem[]): number {
+  const { items: norm } = normalizeOdds(items);
+  if (norm.length === 0) return 0;
+  return norm.reduce((m, it) => (it.chance > m ? it.chance : m), 0);
+}
