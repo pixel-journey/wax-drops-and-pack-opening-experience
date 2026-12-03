@@ -102,3 +102,8 @@ export function maxChance(items: ProbabilityItem[]): number {
   if (norm.length === 0) return 0;
   return norm.reduce((m, it) => (it.chance > m ? it.chance : m), 0);
 }
+
+/** How many rows after normalizeOdds. */
+export function itemCount(items: ProbabilityItem[]): number {
+  return normalizeOdds(items).items.length;
+}
