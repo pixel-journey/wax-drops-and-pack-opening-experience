@@ -107,3 +107,9 @@ export function maxChance(items: ProbabilityItem[]): number {
 export function itemCount(items: ProbabilityItem[]): number {
   return normalizeOdds(items).items.length;
 }
+
+/** True when input chances already sum ≈ 1.0 (no renormalization needed). */
+export function isAlreadyNormalized(items: ProbabilityItem[]): boolean {
+  const row = normalizeOdds(items);
+  return row.rawSum > 0 && !row.wasRenormalized;
+}
