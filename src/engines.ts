@@ -113,3 +113,8 @@ export function isAlreadyNormalized(items: ProbabilityItem[]): boolean {
   const row = normalizeOdds(items);
   return row.rawSum > 0 && !row.wasRenormalized;
 }
+
+/** True when the odds table has no rows. */
+export function isEmptyOdds(items: ProbabilityItem[]): boolean {
+  return itemCount(items) === 0;
+}
