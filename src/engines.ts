@@ -125,3 +125,8 @@ export function isAlreadyNormalized(items: ProbabilityItem[]): boolean {
 export function isEmptyOdds(items: ProbabilityItem[]): boolean {
   return itemCount(items) === 0;
 }
+
+/** True when the odds table has exactly one row. */
+export function isSingleItem(items: ProbabilityItem[]): boolean {
+  return itemCount(items) === 1;
+}
