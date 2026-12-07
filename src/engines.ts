@@ -103,6 +103,13 @@ export function maxChance(items: ProbabilityItem[]): number {
   return norm.reduce((m, it) => (it.chance > m ? it.chance : m), 0);
 }
 
+/** Lowest chance after normalizeOdds (0 when empty / all zero). */
+export function minChance(items: ProbabilityItem[]): number {
+  const { items: norm } = normalizeOdds(items);
+  if (norm.length === 0) return 0;
+  return norm.reduce((m, it) => (it.chance < m ? it.chance : m), Number.POSITIVE_INFINITY);
+}
+
 /** How many rows after normalizeOdds. */
 export function itemCount(items: ProbabilityItem[]): number {
   return normalizeOdds(items).items.length;
