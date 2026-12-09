@@ -51,7 +51,7 @@ export function parseContentsOdds(text: string): ProbabilityItem[] {
   if (!text || typeof text !== "string") return [];
   const items: ProbabilityItem[] = [];
   const re = /^(?:(\d+(?:\.\d+)?)\s*%\s*(.+)|%\s*(\d+(?:\.\d+)?)\s*(.+))$/;
-  for (const chunk of text.split(/\s+[-–—]\s+/)) {
+  for (const chunk of text.split(/\s+[-\u2013\u2014]\s+/)) {
     const match = re.exec(chunk.trim());
     if (!match) continue;
     const pct = match[1] ?? match[3];
@@ -129,4 +129,9 @@ export function isEmptyOdds(items: ProbabilityItem[]): boolean {
 /** True when the odds table has exactly one row. */
 export function isSingleItem(items: ProbabilityItem[]): boolean {
   return itemCount(items) === 1;
+}
+
+/** True when one positive row carries the whole chance after normalize. */
+export function isCertainOdds(items: ProbabilityItem[]): boolean {
+  return isSingleItem(items) && maxChance(items) === 1;
 }
