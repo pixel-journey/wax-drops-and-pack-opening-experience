@@ -13,27 +13,39 @@ import {
 } from "./orngPhase";
 import { buildUnboxTransferAction } from "./wharf/unboxTransfer";
 import { buildClaimUnboxedAction } from "./wharf/claimUnboxed";
+import type { TransactAction } from "./wharf/types";
 
 export type OpenPlanStep =
-  | { step: "transfer"; action: unknown; executed: false }
+  | { step: "transfer"; action: TransactAction; executed: false }
   | { step: "await-orng"; phase: OrngPhase; executed: false }
-  | { step: "claim"; action: unknown; originRollIds: number[]; executed: false };
+  | {
+      step: "claim";
+      action: TransactAction | null;
+      originRollIds: number[];
+      executed: false;
+    };
+
+function fail(reason: string): { ok: false; reason: string } {
+  return { ok: false, reason };
+}
 
 export function planUnboxTransfer(input: {
   from: string;
   packAssetId: string;
   permission?: string;
 }): { ok: false; reason: string } | { ok: true; step: OpenPlanStep } {
-  const built = buildUnboxTransferAction({
-    from: input.from,
-    assetIds: [input.packAssetId],
-    permission: input.permission,
-  });
-  if (!built.ok) return built;
-  return {
-    ok: true,
-    step: { step: "transfer", action: built.action, executed: false },
-  };
+  try {
+    const action = buildUnboxTransferAction(
+      { assetIds: [input.packAssetId] },
+      { actor: input.from, permission: input.permission }
+    );
+    return {
+      ok: true,
+      step: { step: "transfer", action, executed: false },
+    };
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "unbox transfer refused");
+  }
 }
 
 export function planAfterTransferPoll(input: {
@@ -73,24 +85,30 @@ export function planClaimUnboxed(input: {
   permission?: string;
 }): { ok: false; reason: string } | { ok: true; step: OpenPlanStep } {
   if (!mayClaim(input.phase, input.originRollIds)) {
-    return { ok: false, reason: "claim refused until phase is rolls-ready with non-empty origin_roll_ids" };
+    return fail(
+      "claim refused until phase is rolls-ready with non-empty origin_roll_ids"
+    );
   }
-  const built = buildClaimUnboxedAction({
-    claimer: input.claimer,
-    packAssetId: input.packAssetId,
-    originRollIds: input.originRollIds,
-    permission: input.permission,
-  });
-  if (!built.ok) return built;
-  return {
-    ok: true,
-    step: {
-      step: "claim",
-      action: built.action,
-      originRollIds: [...input.originRollIds],
-      executed: false,
-    },
-  };
+  try {
+    const action = buildClaimUnboxedAction(
+      {
+        packAssetId: input.packAssetId,
+        originRollIds: [...input.originRollIds],
+      },
+      { actor: input.claimer, permission: input.permission }
+    );
+    return {
+      ok: true,
+      step: {
+        step: "claim",
+        action,
+        originRollIds: [...input.originRollIds],
+        executed: false,
+      },
+    };
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "claimunboxed refused");
+  }
 }
 
 export function openPlanHonesty(): {
