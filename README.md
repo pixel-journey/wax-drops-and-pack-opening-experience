@@ -6,6 +6,7 @@
 **Platform details:** [PLATFORM-CONTRACTS.md](PLATFORM-CONTRACTS.md)  
 **Action recipes:** [ACTION-RECIPES.md](ACTION-RECIPES.md)  
 **ORNG phases:** [ORNG.md](ORNG.md) — transfer is not reveal  
+**Open plan:** [docs/OPEN-PLAN.md](docs/OPEN-PLAN.md) — transfer → wait rolls → claim  
 **Source-backed walkthrough:** [EDUCATION.md](EDUCATION.md)
 
 A pack opening screen that hides the contract, the memo, and the claim step is a recovery problem waiting to happen. This repo shows the Atomic open path in the open, labels other platforms as recovery-only, and keeps the probability and progress logic testable without a wallet.
@@ -28,6 +29,7 @@ Nothing here mints a pack or opens one on mainnet in CI. Live broadcast remains 
 | --- | --- |
 | `src/engines.ts` | Probability, stack detect, unbox progress helpers |
 | `src/orngPhase.ts` | Transfer / await ORNG / rolls-ready / claim phases |
+| `src/openPlan.ts` | Ordered transfer → poll → claim plan |
 | `src/engines.test.ts` | Unit coverage for the pure pieces |
 | `src/wharf/unboxTransfer.ts` + test | `atomicassets::transfer` with memo `unbox` builder |
 | `src/wharf/claimUnboxed.ts` + test | `atomicpacksx::claimunboxed` builder |
