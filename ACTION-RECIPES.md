@@ -33,6 +33,8 @@
      origin_roll_ids: [0, 1, …, n-1]  // only ids still in table
 ```
 
+Builders: `src/wharf/unboxTransfer.ts` · `src/wharf/claimUnboxed.ts`
+
 ---
 
 ## B. Forward path — Atomic drops (`atomicdropsx`)
@@ -45,6 +47,10 @@ atomicdropsx::claimdrop
   intended_delphi_median, referrer, country
 + payment transfer per drop rules (verify)
 ```
+
+Builder: `src/wharf/claimDrop.ts` · Course: [docs/CLAIM-DROP.md](./docs/CLAIM-DROP.md)
+
+`drop_id` stays a decimal string. `claim_amount` is an integer (teaching max 100 — re-check the drop). Payment is **not** invented by the builder.
 
 ---
 
