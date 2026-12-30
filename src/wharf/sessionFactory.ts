@@ -10,9 +10,12 @@
 
 import type { SessionLike } from "./types";
 
-/** WAX mainnet chain id (Antelope). */
+/**
+ * WAX mainnet chain id from get_info (verified 2026-12-30 against
+ * wax.greymass.com). Always re-check before shipping a product constant.
+ */
 export const WAX_MAINNET_CHAIN_ID =
-  "1064487b3cd1a897ce03ae5b6a865651747e2e15209765797e784ba3fbf3c7ac";
+  "1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4";
 
 export interface CreateSessionKitOptions {
   appName?: string;
