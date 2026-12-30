@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: "20"
           cache: npm
-      - run: npm ci || npm install
+      - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build || echo "Build optional until full Next shell polish"
+      - run: npm run build

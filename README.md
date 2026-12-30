@@ -140,6 +140,7 @@ High-level flow: UI → pure reveal/probability engines → WharfKit session →
 - A pack can sit mid-unbox if the claim step is never finished. The tables remain the source of truth.
 - Dry-run session succeeds without network peers; a real session requires a wallet and the correct authority.
 - Probability display is client-side. It does not change what the contract rolls.
+- Demo odds `60/30/10` and the smoke-pack contents string both add to 100% as integer percents. A float sum of `0.6 + 0.3 + 0.1` can print as `0.999…` or, after a needless rescale, as `100.000…2%`. Check `sumOddsUnits` in `src/engines.ts` before treating that as bad pack data.
 - NFTHive claim is often a single `pack_asset_id`; do not assume the Atomic `origin_roll_ids` vector.
 - Insufficient RAM or other resource errors surface as clear, actionable messages rather than raw RPC noise.
 - Template id `-1` in a roll outcome means no NFT is minted for that roll (row is erased only).

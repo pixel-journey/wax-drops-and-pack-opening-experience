@@ -19,6 +19,7 @@ git clone https://github.com/wharfkit/skill.git ~/.claude/skills/wharfkit
 - Template id **-1** means no NFT for that roll (row erased only).
 - Unbox is a **transfer**, not `backasset`.
 - Builders and pure previews are tested. **Live broadcast is untested in CI.**
+- Demo `60/30/10` and smoke-pack contents `65+20+8+4+2+1` add to 100% as integer percents. Float equality is the wrong check for those tables.
 - Atomic = recommended for new value. Nefty `claim` and NFTHive `claimunpack` = recovery / avoid-new-value. Do not mix field names.
 
 ## Portability
