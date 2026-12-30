@@ -74,6 +74,19 @@ Use `previewClaimUnboxed` in `src/wharf/previewClaimUnboxed.ts`.
 - Template supply rules that affect whether a claim mints (max_supply, lock, delete): [wax-atomic-template-and-schema-explorer](https://github.com/pixel-journey/wax-atomic-template-and-schema-explorer)
 - Mutable data / schema (what the minted NFTs look like): related AtomicAssets labs in the catalog
 
+## Odds that must add to 100%
+
+Pack `contents` strings and the demo table are published as percentages. Check the sum in integer units, not with `=== 1` on IEEE-754 floats.
+
+| Table | Integer percents | IEEE float sum of unit chances |
+| --- | --- | --- |
+| Demo `60 / 30 / 10` | 100 | `0.6 + 0.3 + 0.1` = `0.9999999999999999` |
+| Smoke pack `65% Common - 20% Uncommon - 8% Rare - 4% Epic - 2% Legendary - %1 Mythic` | 100 | `1` for this particular parse |
+
+`0.6`, `0.3`, and `0.1` are not binary-exact. Dividing `0.6` by that short float sum produces `0.6000000000000001`. That is a representation artifact. It is not a published 100.0001% drop table.
+
+`src/engines.ts` converts each chance to integer odds units (`1` unit = `0.0001` percentage point; `100%` = `1_000_000`). A table whose units add to `1_000_000` already sums to 100% and is left unchanged. A table that truly adds to `100.0001%` is `1_000_001` units and is renormalized for display and the deterministic demo roll. These helpers do not draw live chain randomness and do not broadcast.
+
 ## What this lab does not do
 
 - It does not compile the C++ contract.

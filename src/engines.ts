@@ -13,6 +13,30 @@ export interface NormalizedOdds {
   methodologyNote: string;
 }
 
+/**
+ * One odds unit is 0.0001 percentage point (1e-6 of a whole).
+ * 100% === 1_000_000 units. Integer sums catch a 100.0001% table
+ * that a loose float compare would miss, and they ignore IEEE noise
+ * such as 0.6 + 0.3 + 0.1 === 0.9999999999999999.
+ */
+export const ODDS_UNITS_PER_WHOLE = 1_000_000;
+
+/** Convert a unit-interval chance to integer odds units. */
+export function chanceToOddsUnits(chance: number): number {
+  if (!Number.isFinite(chance) || chance <= 0) return 0;
+  return Math.round(chance * ODDS_UNITS_PER_WHOLE);
+}
+
+/** Sum of chances in integer odds units (0.0001 percentage-point steps). */
+export function sumOddsUnits(items: ProbabilityItem[]): number {
+  return items.reduce((sum, it) => sum + chanceToOddsUnits(it.chance), 0);
+}
+
+/** True when integer odds units add to exactly 100%. */
+export function oddsUnitsSumToWhole(items: ProbabilityItem[]): boolean {
+  return items.length > 0 && sumOddsUnits(items) === ODDS_UNITS_PER_WHOLE;
+}
+
 /** Clamp negative to 0; renormalize so chances sum to 1 when possible. */
 export function normalizeOdds(items: ProbabilityItem[]): NormalizedOdds {
   const cleaned = items.map((it) => ({
@@ -28,18 +52,25 @@ export function normalizeOdds(items: ProbabilityItem[]): NormalizedOdds {
       methodologyNote: "All chances zero or invalid — cannot normalize.",
     };
   }
+  const alreadyWhole = oddsUnitsSumToWhole(cleaned);
   const wasRenormalized = rawSum < 0.99 || rawSum > 1.01;
-  const itemsOut = cleaned.map((it) => ({
-    ...it,
-    chance: it.chance / rawSum,
-  }));
+  // Keep published chances when they already add to 100% in integer units.
+  // Dividing 0.6 by the IEEE sum 0.9999999999999999 invents 0.6000000000000001.
+  const itemsOut = alreadyWhole
+    ? cleaned
+    : cleaned.map((it) => ({
+        ...it,
+        chance: it.chance / rawSum,
+      }));
   return {
     items: itemsOut,
     rawSum,
     wasRenormalized,
     methodologyNote: wasRenormalized
       ? `Input sum was ${rawSum.toFixed(4)}; renormalized to 1.0 for fair display/roll.`
-      : "Input probabilities already sum ≈ 1.0.",
+      : alreadyWhole
+        ? "Input probabilities already sum to 100% in integer odds units."
+        : "Input probabilities already sum ≈ 1.0.",
   };
 }
 

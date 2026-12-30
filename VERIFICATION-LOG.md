@@ -6,6 +6,7 @@
 | Claim | Status | Evidence |
 |-------|--------|----------|
 | Odds / stack detect / unbox progress | **verified** | unit + live smoke |
+| Demo and smoke-pack odds sum to 100% | **verified** | integer odds units in `engines.test.ts`; IEEE `0.6+0.3+0.1` is not a data error |
 | transfer + memo unbox builder | **verified** (unit) | `unboxTransfer.test.ts` |
 | claimunboxed builder | **verified** (unit) | `claimUnboxed.test.ts` |
 | UnboxTransferPanel + ClaimUnboxedPanel UI | **partial** | app Live tools steps |
